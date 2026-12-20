@@ -1,0 +1,247 @@
+/* FOCUS brand layer: editorial serif, instrument-style mono labels, hairline drawing and the viewfinder motif. */
+@font-face{font-family:"Instrument Serif";src:url(assets/instrument-serif-latin-400-normal.woff2) format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"Instrument Serif";src:url(assets/instrument-serif-latin-400-italic.woff2) format("woff2");font-weight:400;font-style:italic;font-display:swap}
+@font-face{font-family:"Plex Mono";src:url(assets/ibm-plex-mono-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Plex Mono";src:url(assets/ibm-plex-mono-latin-500-normal.woff2) format("woff2");font-weight:500;font-display:swap}
+:root{
+  --serif:"Instrument Serif","Songti SC","STSong","Noto Serif CJK SC","Source Han Serif SC",Georgia,serif;
+  --mono:"Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --hair:color-mix(in srgb,var(--ink) 13%,transparent);--hair-strong:color-mix(in srgb,var(--ink) 30%,transparent);
+  --gold-hi:#d39b22;--ease-out:cubic-bezier(.2,.7,.2,1)
+}
+:root[data-theme=dark]{--gold-hi:#ecc163}
+
+/* Logo: a 3 × 3 field with the centre state in focus. */
+.logo{gap:10px;font:400 1.5rem/1 var(--serif);letter-spacing:.045em}
+.logo .mark{width:27px;height:27px;flex:none;overflow:visible}
+footer .logo{font-size:1.25rem}
+footer .logo .mark{width:22px;height:22px}
+.m-bg{fill:var(--ink)}
+.m-dots circle{fill:var(--bg);fill-opacity:.48}
+.m-focus{fill:var(--gold-hi);transform-origin:17px 17px;transition:transform .45s cubic-bezier(.3,1.7,.5,1)}
+.m-frame{fill:none;stroke:var(--gold-hi);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;transform-origin:17px 17px;transition:transform .5s cubic-bezier(.3,1.5,.5,1)}
+.logo:hover .m-frame{transform:scale(.84)}
+.logo:hover .m-focus{transform:scale(1.3)}
+
+/* Navigation and controls speak in a quiet mono. */
+nav{font:500 .68rem/1 var(--mono);letter-spacing:.1em}
+nav a{padding:10px 11px}
+.languages button{font-family:var(--mono);font-weight:500;letter-spacing:.04em}
+.switch{background:color-mix(in srgb,var(--pale) 75%,transparent);border:1px solid var(--hair);border-radius:11px;padding:3px;gap:2px}
+.switch button{border-radius:8px;font-weight:540;color:var(--muted)}
+.switch button[aria-pressed=true],.reel-heading button[aria-pressed=true]{color:var(--ink);background:var(--bg);box-shadow:0 1px 2px color-mix(in srgb,var(--ink) 12%,transparent),0 0 0 1px var(--hair)}
+.switch button[aria-pressed=true] svg{color:var(--ochre)}
+.reel-heading .switch{border:1px solid var(--hair);background:color-mix(in srgb,var(--pale) 75%,transparent)}
+#film-play,#play-steps,#train-play,#run{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+#film-play:hover,#play-steps:hover,#train-play:hover,#run:hover{background:var(--ochre);border-color:var(--ochre)}
+.icon svg{stroke-width:1.4}
+
+/* Masthead. */
+.field-line{border:0;border-radius:0;padding:0;display:inline-flex;align-items:center;gap:14px;font:500 .66rem/1.5 var(--mono);letter-spacing:.17em;color:var(--muted)}
+.field-line:before,.field-line:after{content:"";width:40px;height:1px;background:var(--hair-strong);flex:none}
+.wordmark{position:relative;display:block;width:fit-content;margin:20px auto 34px;padding:.06em .24em .02em;font-size:7.6rem}
+.lettermark{font:400 1em/.94 var(--serif);letter-spacing:.03em;margin:0;gap:0}
+.lettermark span{animation:none;transition:color .35s,filter .4s,opacity .4s,translate .35s}
+.lettermark span.accented{translate:0 0;color:var(--ochre)}
+.lettermark:hover span:not(.accented){filter:blur(3.5px);opacity:.38}
+.lettermark span:nth-child(2){position:relative}
+.lettermark span:nth-child(2):after{content:"";position:absolute;left:50%;top:50.5%;width:.068em;height:.068em;border-radius:50%;background:var(--gold-hi);translate:-50% -50%;scale:0;transition:scale .55s cubic-bezier(.3,1.9,.5,1) .05s;box-shadow:0 0 0 .025em color-mix(in srgb,var(--gold-hi) 18%,transparent)}
+.wordmark.locked .lettermark span:nth-child(2):after{scale:1}
+.viewfinder{position:absolute;inset:0;pointer-events:none}
+.viewfinder i{position:absolute;width:.15em;height:.15em;border:0 solid var(--ink);opacity:.5;transition:border-color .45s,opacity .45s}
+.viewfinder i:nth-child(1){left:0;top:0;border-width:1.5px 0 0 1.5px}
+.viewfinder i:nth-child(2){right:0;top:0;border-width:1.5px 1.5px 0 0}
+.viewfinder i:nth-child(3){right:0;bottom:0;border-width:0 1.5px 1.5px 0}
+.viewfinder i:nth-child(4){left:0;bottom:0;border-width:0 0 1.5px 1.5px}
+.wordmark.locked .viewfinder i{border-color:var(--gold-hi);opacity:1;animation:lockon .55s var(--ease-out)}
+@keyframes lockon{0%{scale:1.35;opacity:.2}60%{scale:.92}100%{scale:1}}
+.viewfinder em{position:absolute;top:calc(100% + 9px);font:500 10px/1 var(--mono);font-style:normal;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);white-space:nowrap;opacity:0;transition:opacity .6s .25s}
+.viewfinder .vf-l{left:0}
+.viewfinder .vf-r{right:0;color:var(--ochre);text-transform:none;letter-spacing:.1em}
+.wordmark.locked .viewfinder em{opacity:1}
+.paper-title{font:400 2.7rem/1.08 var(--serif);letter-spacing:-.008em;max-width:20.5em}
+:lang(zh) .paper-title{font-size:2.05rem;line-height:1.42;max-width:24em;letter-spacing:.02em}
+.expansion{font:italic 400 1.24rem/1.4 var(--serif);color:var(--muted);margin-top:16px;letter-spacing:.005em}
+.expansion b{font-style:normal;font-weight:400;color:var(--ochre)}
+.expansion span{display:inline-block;animation:focusin .75s var(--ease-out) backwards;transition:filter .4s,opacity .4s,color .3s,background-color .3s;padding:0 1px;border-radius:2px}
+.expansion span:nth-child(1){animation-delay:1.45s}
+.expansion span:nth-child(2){animation-delay:1.53s}
+.expansion span:nth-child(3){animation-delay:1.61s}
+.expansion span:nth-child(4){animation-delay:1.69s}
+.expansion span:nth-child(5){animation-delay:1.77s}
+@keyframes focusin{from{opacity:0;filter:blur(6px)}}
+.expansion:has(.accented) span:not(.accented){filter:blur(1.5px);opacity:.42}
+.expansion .accented,.expansion .accented b{color:var(--ochre);background:none}
+.authors{font-weight:450;letter-spacing:.005em}
+.schools{font-size:.84rem}
+.resources{gap:8px}
+.resources .btn{min-height:38px;padding:0 15px;border-radius:8px;font:500 .68rem/1 var(--mono);letter-spacing:.11em;gap:8px;border-color:var(--hair-strong);background:color-mix(in srgb,var(--bg) 72%,transparent);backdrop-filter:blur(6px)}
+.resources .btn svg{width:15px;height:15px}
+.resources .btn:hover{transform:translateY(-1px);border-color:var(--ink);color:var(--ink)}
+.resources .primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.resources .primary:hover{background:var(--ochre);border-color:var(--ochre);color:var(--bg)}
+#watch-reel{background:color-mix(in srgb,var(--lightgold) 85%,transparent);border-color:color-mix(in srgb,var(--gold) 70%,transparent);color:var(--ochre)}
+#watch-reel svg{width:13px}
+
+/* Headings: serif display, mono eyebrow, italic chapter numerals. */
+h2,.chapter h2,.examples-head .chapter h2,.training-head .chapter h2,.citation-head .chapter h2,.rethink-head h2,.reading.intro h2,#challenge h2{font-family:var(--serif);font-weight:400;letter-spacing:-.008em}
+.chapter h2,.examples-head .chapter h2,.training-head .chapter h2,.citation-head .chapter h2{font-size:2.55rem;line-height:1.05}
+.rethink-head h2,.reading.intro h2,#challenge h2{font-size:2.55rem;line-height:1.08}
+:lang(zh) :is(h2,.chapter h2,.examples-head .chapter h2,.training-head .chapter h2,.citation-head .chapter h2){letter-spacing:.02em}
+.chapter{gap:18px;align-items:flex-end}
+.chapter>span{font:italic 400 3.9rem/1 var(--serif);color:var(--gold)}
+.roll .digit{padding-right:.05em}
+.chapter b{font:500 .64rem/1 var(--mono);letter-spacing:.18em;color:var(--ochre);margin-bottom:10px}
+
+/* Numbers that carry results are set in the serif. */
+.findings strong{font:400 2.45rem/1 var(--serif);letter-spacing:-.01em}
+.findings strong span{font:500 .62rem/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-left:2px}
+.findings a>span{font-size:.82rem}
+.score-num{font:400 3rem/1 var(--serif);letter-spacing:-.01em}
+.score-main,.score-legend b{color:var(--ochre)}
+.score-card:hover{border-color:color-mix(in srgb,var(--gold) 55%,var(--line));box-shadow:0 14px 30px -20px color-mix(in srgb,var(--gold) 70%,transparent)}
+.score-sheen{background:linear-gradient(105deg,transparent 35%,color-mix(in srgb,var(--lightgold) 90%,transparent) 50%,transparent 65%)}
+.score-main .unit{font:400 1.35rem/1 var(--serif)}
+.score-card .model,.vs-task,.vs-side small,.score-from{font-family:var(--mono);letter-spacing:.03em}
+.score-card .model{font-size:.68rem;font-weight:500}
+.vs-side b{font:400 3rem/1 var(--serif);letter-spacing:-.01em}
+#match-flow strong{font:400 2.1rem/1.1 var(--serif)}
+.observations strong{font:400 1.95rem/1.05 var(--serif)}
+.state{font:400 1.25rem/1.3 var(--serif)}
+.percentage{font:400 .74rem/1 var(--mono);letter-spacing:.02em}
+
+/* Instrument labels. */
+.row-name b{font:500 .62rem/1 var(--mono);letter-spacing:.15em}
+.row-name span,#reel-note,#film-step,#step-count,.spot,.crop,#cell-result,.energy-label,.time-legend,.candidate .stage-name,.step-axis,.cell-location,.snapshot-name span{font-family:var(--mono);letter-spacing:.02em}
+.row-name span{font-size:.7rem}
+.energy-label{font-size:.74rem}
+.reel-heading strong{font:400 1.55rem/1.1 var(--serif);letter-spacing:-.005em}
+#film-step,#step-count{font-size:.74rem}
+.phases b{font-family:var(--mono);font-weight:500}
+#selection-story strong{font:400 1.45rem/1.2 var(--serif)}
+.snapshot-name strong{font:400 1.35rem/1.1 var(--serif)}
+
+/* Solver diagram: hatched frozen backbone with a LoRA bottleneck, a fixed feature field and the shared loop. */
+.flowline{grid-template-columns:60px 1fr minmax(122px,38%) 1fr 60px}
+.flowline canvas{border-radius:2px;box-shadow:0 0 0 1px var(--hair)}
+.flowline small{font:400 .64rem/1.2 var(--mono);letter-spacing:.03em}
+.operator{display:grid;justify-items:center;gap:3px;padding:10px 6px 9px;border-radius:10px;font-size:inherit;
+  border:1px solid color-mix(in srgb,var(--signal) 28%,var(--line));
+  background:linear-gradient(180deg,var(--bg),color-mix(in srgb,var(--tint) 55%,var(--bg)));
+  box-shadow:0 1px 0 color-mix(in srgb,var(--ink) 4%,transparent),0 12px 26px -20px color-mix(in srgb,var(--signal) 70%,transparent)}
+.operator .op-art{display:block;line-height:0}
+.operator .op-name{font:600 .78rem/1.15 var(--display);color:var(--ink)}
+.operator small{font:400 .6rem/1.2 var(--mono);letter-spacing:.04em;color:var(--muted)}
+.operator .g-llm{width:62px;height:38px}
+.operator .g-loop{width:44px;height:38px}
+#reel.playing .updating .operator{background:linear-gradient(180deg,var(--bg),color-mix(in srgb,var(--tint) 55%,var(--bg))) padding-box,conic-gradient(from var(--spin),color-mix(in srgb,var(--signal) 30%,transparent) 0 58%,var(--signal) 78%,color-mix(in srgb,var(--signal) 30%,transparent) 96%) border-box}
+.flowline>i{height:1px;background:color-mix(in srgb,var(--signal) 50%,transparent);position:relative}
+.flowline>i:after{right:-1px;top:-3px;width:0;height:0;border:0;border-left:6px solid color-mix(in srgb,var(--signal) 85%,transparent);border-top:3.5px solid transparent;border-bottom:3.5px solid transparent;transform:none}
+.flowline>i:before{content:"";position:absolute;left:0;top:-2.5px;width:6px;height:6px;border-radius:50%;background:var(--signal);box-shadow:0 0 8px var(--signal);opacity:0}
+#reel.playing .flowline>i{animation:none}
+#reel.playing .updating .flowline>i:before{animation:bead 1.05s cubic-bezier(.45,0,.55,1) infinite}
+#reel.playing .updating .flowline>i:nth-of-type(2):before{animation-delay:.5s}
+#reel.encode .encoding .flowline>i:before{animation:bead .75s cubic-bezier(.45,0,.55,1) .1s}
+#reel.encode .encoding .flowline>i:nth-of-type(2):before{animation-delay:1.25s}
+@keyframes bead{0%{left:0;opacity:0}15%,80%{opacity:1}100%{left:calc(100% - 6px);opacity:0}}
+#feature-glyph{background:none;width:51px;height:51px}
+#feature-glyph .g-field{width:100%;height:100%}
+#feature-glyph:after{background:linear-gradient(180deg,transparent 20%,color-mix(in srgb,var(--bg) 70%,transparent) 50%,transparent 80%)}
+
+/* Glyph drawing rules, shared by the reel, the pipeline and the training story. */
+.g-llm,.g-loop,.g-field{display:block;overflow:visible}
+.g-llm{color:var(--ink)}
+.g-llm .w{fill-opacity:1;stroke:currentColor;stroke-width:1.1}
+.g-llm .layers{fill:none;stroke:currentColor;stroke-opacity:.26;stroke-width:.9}
+.g-llm .pass rect{fill:var(--violet);opacity:0;transform-box:view-box}
+.g-llm .plus{fill:none;stroke:currentColor;stroke-opacity:.55;stroke-width:1.2;stroke-linecap:round}
+.g-llm .lora{fill:color-mix(in srgb,var(--violet) 15%,transparent);stroke:var(--violet);stroke-width:1.15;stroke-linejoin:round}
+.g-llm .rank{stroke:var(--violet);stroke-width:1.15}
+.g-loop{color:var(--blue)}
+.g-loop .track{fill:none;stroke:currentColor;stroke-opacity:.12;stroke-width:1}
+.g-loop .arc,.g-loop .head{fill:none;stroke:currentColor;stroke-width:1.35;stroke-linecap:round;stroke-linejoin:round}
+.g-loop .spinner{transform-origin:32px 28px;transform-box:view-box}
+.g-loop .bead{fill:var(--gold-hi);stroke:var(--bg);stroke-width:1.2}
+.g-loop .f{font:italic 400 19px var(--serif);fill:currentColor;text-anchor:middle;text-transform:none;letter-spacing:0}
+.g-loop tspan{font-size:11px}
+.g-field circle{fill:var(--violet);fill-opacity:calc(.28 + var(--k) * .12)}
+#reel.encode .g-llm .pass rect{animation:layerpass 1.15s cubic-bezier(.4,0,.2,1) .25s}
+@keyframes layerpass{0%{opacity:0;transform:translateY(0)}20%{opacity:.45}100%{opacity:0;transform:translateY(-36.8px)}}
+#reel.encode .g-field circle{animation:fieldin .9s ease-in-out;animation-delay:calc(1.75s + var(--k) * 80ms)}
+@keyframes fieldin{40%{fill-opacity:1;r:3.4px}}
+
+/* Viewfinder corners mark the tracked cell everywhere. */
+#cell-bracket{box-shadow:none;outline:0!important;--bc:#e3ad35;--c:34%;--w:3px}
+[data-kind=maze] #cell-bracket{outline:0!important;--c:46%;--w:2px}
+#cell-bracket:before,.grid-view>i:before{content:"";position:absolute;inset:-3px;background-repeat:no-repeat;
+  background-image:linear-gradient(var(--bc),var(--bc)),linear-gradient(var(--bc),var(--bc)),linear-gradient(var(--bc),var(--bc)),linear-gradient(var(--bc),var(--bc)),linear-gradient(var(--bc),var(--bc)),linear-gradient(var(--bc),var(--bc)),linear-gradient(var(--bc),var(--bc)),linear-gradient(var(--bc),var(--bc));
+  background-position:top left,top left,top right,top right,bottom left,bottom left,bottom right,bottom right;
+  background-size:var(--c) var(--w),var(--w) var(--c),var(--c) var(--w),var(--w) var(--c),var(--c) var(--w),var(--w) var(--c),var(--c) var(--w),var(--w) var(--c);
+  filter:drop-shadow(0 0 1px color-mix(in srgb,var(--ink) 50%,transparent))}
+[data-kind=maze] #cell-bracket:before{inset:-6px}
+.grid-view>i,#rethink[data-kind=maze] .grid-view>i{outline:0;box-shadow:none;border-radius:0;--bc:var(--blue);--c:34%;--w:2.5px}
+#rethink[data-kind=maze] .grid-view>i{--c:46%;--w:2px}
+#rethink[data-kind=maze] .grid-view>i:before{inset:-6px}
+
+/* Rethink pipeline. */
+.pipeline .glyph-art{display:block;line-height:0}
+.pipeline .glyph{width:96px}
+.pipeline .g-llm{width:84px;height:51px}
+.pipeline .g-loop{width:66px;height:58px}
+#features{gap:3px;width:56px;height:47px}
+#features i{border-radius:50%;background:var(--violet)}
+#features i:nth-child(4n){background:var(--violet)}
+.pipeline button{font-weight:540}
+.pipeline button:not(:last-of-type):after{height:1px;background:var(--hair-strong);top:29.5px}
+.pipeline button:not(:last-of-type):before{width:0;height:0;border:0;border-left:6px solid color-mix(in srgb,var(--ink) 42%,transparent);border-top:3.5px solid transparent;border-bottom:3.5px solid transparent;transform:none;top:26.5px}
+.pipeline .signal{width:7px;height:7px;top:26.5px;border-radius:50%;background:var(--blue);box-shadow:0 0 0 3px color-mix(in srgb,var(--blue) 18%,transparent),0 0 10px var(--blue)}
+.feedback{border-width:1px;border-color:color-mix(in srgb,var(--blue) 70%,transparent)}
+.feedback:before{border-width:1.5px 1.5px 0 0;border-color:color-mix(in srgb,var(--blue) 70%,transparent)}
+.feedback i{height:6px;width:6px;border-radius:50%;bottom:-3.5px;box-shadow:0 0 8px var(--green)}
+#memory i{border-radius:1px}
+
+/* Training story glyphs. */
+#rollout-flow .mini-art{display:block;line-height:0}
+#rollout-flow div .g-llm{width:56px;height:34px}
+#rollout-flow div .g-loop{width:40px;height:35px;color:var(--green)}
+#rollout-flow div span:not(.mini-art){font-size:.8rem}
+
+/* Inference strip: hairline arrows labelled with the number of updates in between. */
+.connector{flex-direction:column;gap:5px;color:var(--slate)}
+.connector small{font:500 .62rem/1 var(--mono);letter-spacing:.03em;color:var(--muted)}
+.connector svg{width:82%;stroke-width:1.2}
+
+/* Quiz and code. */
+#choices b{font-family:var(--mono);font-weight:500}
+#question{font:400 1.45rem/1.25 var(--serif)}
+pre,#problem,#choices code{font-family:var(--mono)}
+#problem.math-line{font:italic 400 1.6rem/1.45 var(--serif)}
+.citation-head .btn,.btn.small{font:500 .68rem/1 var(--mono);letter-spacing:.08em;border-radius:8px}
+
+@media(min-width:881px) and (max-height:800px){
+  .wordmark{font-size:6.3rem;margin-block:14px 18px}
+  .paper-title{font-size:2.4rem}
+}
+@media(max-width:880px){
+  .wordmark{font-size:6.2rem}
+  .paper-title,:lang(zh) .paper-title{font-size:2.15rem}
+  .chapter h2,.examples-head .chapter h2,.training-head .chapter h2,.citation-head .chapter h2,.rethink-head h2,.reading.intro h2,#challenge h2{font-size:2.2rem}
+}
+@media(max-width:650px){
+  .wordmark{font-size:5rem}
+  .paper-title,:lang(zh) .paper-title{font-size:1.8rem}
+  .expansion{font-size:1.05rem}
+  .field-line:before,.field-line:after{width:16px}
+  .chapter>span{font-size:2.9rem}
+  .chapter h2,.examples-head .chapter h2,.training-head .chapter h2,.citation-head .chapter h2,.rethink-head h2,.reading.intro h2,#challenge h2{font-size:1.85rem}
+  .flowline{grid-template-columns:58px 1fr 128px 1fr 58px}
+}
+@media(max-width:520px){
+  .wordmark{font-size:4.2rem}
+  .paper-title,:lang(zh) .paper-title{font-size:1.55rem}
+  .viewfinder em{font-size:8.5px;letter-spacing:.1em}
+  .resources .btn{font-size:.62rem;padding:0 10px;letter-spacing:.07em}
+}
+@media(prefers-reduced-motion:reduce){
+  .wordmark .viewfinder em{opacity:1}
+}
