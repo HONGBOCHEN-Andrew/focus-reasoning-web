@@ -2,6 +2,7 @@
 // Shapes not listed here keep the bundled Lucide paths (see licenses.txt), drawn with a finer stroke.
 const glyphFill = {fill: 'currentColor', stroke: 'none'};
 Object.assign(symbols, {
+  Video: [['rect', {x: 3, y: 5, width: 13, height: 14, rx: 2}], ['path', {d: 'm16 10 5-3v10l-5-3z'}]],
   Grid3x3: [['rect', {x: 3.5, y: 3.5, width: 17, height: 17, rx: 1.2}], ['path', {d: 'M9.17 3.5v17M14.83 3.5v17M3.5 9.17h17M3.5 14.83h17', 'stroke-opacity': '.55'}],
     ['rect', {x: 9.17, y: 9.17, width: 5.66, height: 5.66, fill: 'currentColor', 'fill-opacity': '.32', stroke: 'none'}]],
   Route: [['path', {d: 'M5.5 18.5v-6.5h6.5V5.5h4.2'}], ['circle', {cx: 5.5, cy: 18.5, r: 2, ...glyphFill}], ['circle', {cx: 18.4, cy: 5.5, r: 2.1, fill: 'none'}]],
@@ -22,7 +23,7 @@ Object.assign(symbols, {
   Download: [['path', {d: 'M12 4v11'}], ['path', {d: 'M7.8 11 12 15.2 16.2 11'}], ['path', {d: 'M5 19.5h14'}]]
 });
 icon = function (name) {
-  const elements = symbols[name].map(([tag, attrs]) => '<' + tag + ' ' + Object.entries(attrs).map(([k, v]) => k + '="' + v + '"').join(' ') + '></' + tag + '>').join('');
+  const elements = (symbols[name] || []).map(([tag, attrs]) => '<' + tag + ' ' + Object.entries(attrs).map(([k, v]) => k + '="' + v + '"').join(' ') + '></' + tag + '>').join('');
   return '<svg data-lucide="' + name + '" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">' + elements + '</svg>';
 };
 
