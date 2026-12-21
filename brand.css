@@ -268,16 +268,6 @@ pre,#problem,#choices code{font-family:var(--mono)}
   .wordmark .viewfinder em{opacity:1}
 }
 
-/* Keep the repository QR code small and secondary to the paper demo. */
-.footer-wrap{align-items:center}
-.footer-brand{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
-.repo-qr{display:flex;align-items:center;gap:10px;color:var(--muted);font:500 .65rem/1.35 var(--mono);letter-spacing:.04em;text-transform:uppercase}
-.repo-qr img{width:52px;height:52px;padding:4px;background:#fff;border:1px solid var(--line);border-radius:5px}
-.repo-qr span{display:grid;gap:3px}
-.repo-qr strong{color:var(--ink);font-weight:600}
-.repo-qr small{font-size:.58rem;letter-spacing:.03em;text-transform:none}
-.repo-qr:hover{color:var(--blue)}
-@media(max-width:560px){
-  .footer-wrap{align-items:flex-start;gap:18px}
-  .repo-qr{width:100%}
-}
+.footer-brand{display:flex;align-items:center;flex-wrap:wrap;gap:6px 18px}
+.repo-qr{display:inline-flex;align-items:center;gap:8px;flex:none;margin-left:auto;color:var(--muted);font-size:.875rem}
+.repo-qr img{display:block;width:49px;height:49px;background:#fff;border-radius:3px}
