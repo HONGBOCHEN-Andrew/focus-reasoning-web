@@ -228,9 +228,6 @@ pre,#problem,#choices code{font-family:var(--mono)}
 :lang(zh) .premise-lead em{font-style:normal}
 .premise-body{margin-top:14px;font-size:.96rem;line-height:1.7;color:var(--text);text-wrap:pretty}
 .premise-body b{font-weight:600;color:var(--ochre)}
-.premise-refs{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:16px;font-size:.78rem;line-height:1.5;color:var(--muted)}
-.premise-refs a{font:500 .7rem/1.5 var(--mono);letter-spacing:.04em;color:var(--ochre);border-bottom:1px solid color-mix(in srgb,var(--gold) 45%,transparent);white-space:nowrap}
-.premise-refs a:hover{border-color:var(--ochre)}
 @media(max-width:650px){
   .premise{margin-top:30px;padding-top:22px}
   .premise-lead{font-size:1.38rem}

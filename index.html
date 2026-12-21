@@ -77,10 +77,7 @@
           <p class="premise-label" data-zh="学习原理">Learning theory</p>
           <p class="premise-lead" data-zh="有效学习有一条常见原则：去练那些<em>还没掌握、又不至于难到无从进步</em>的内容。">A common principle of effective learning is to practice material that is <em>neither already mastered nor too difficult</em> to permit progress.</p>
           <p class="premise-body" data-zh="我们探讨如何把这一原则用于数独、迷宫等结构化推理任务。在这类任务中，模型可以反复修正不完整或有错误的候选解，直到满足题目约束。修正轨迹上的中间解就是天然的训练样本：有的已经解出，有的模型暂时还修不好，还有的正处在模型<b>当前能够取得进展的前沿</b>。">We ask how to apply this principle to structured reasoning tasks such as Sudoku and maze solving. In these tasks, a model can repeatedly revise an incomplete or incorrect candidate solution until it satisfies the problem’s constraints. The intermediate candidate solutions along this trajectory provide natural training examples: some are already solved, some cannot yet be repaired by the model, and others lie at its <b>current frontier of achievable progress</b>.</p>
-          <p class="premise-refs">
-            <span><span data-zh="在特定假设下，中等难度的样本可以加快学习">Under specific assumptions, intermediate difficulty supports faster learning</span> <a href="https://doi.org/10.1038/s41467-019-12552-4" target="_blank" rel="noopener">Wilson et al., 2019</a></span>
-            <span><span data-zh="人类学习者会依据近期的进步选择下一步练习的内容">Human learners use recent progress to choose what to practice next</span> <a href="https://doi.org/10.1038/s41467-021-26196-w" target="_blank" rel="noopener">Ten et al., 2021</a></span>
-          </p>
+          <p class="premise-body" data-zh="FOCUS 选取靠近这一前沿的状态进行训练。以 Qwen3-1.7B 为骨干时，它在 Sudoku-Extreme 和 Maze-Hard 上的完整解题率分别达到 <b>64.4%</b> 和 <b>91.1%</b>，在 1.7B 至 8B 参数的五种 Qwen 与 Llama 骨干模型上也有相近的提升；即使关闭循环更新器、不做下游微调，适配后的语言模型仍能零样本迁移到数学推理与代码执行。">By training on states near this frontier, FOCUS reaches <b>64.4%</b> exact-solve accuracy on Sudoku-Extreme and <b>91.1%</b> on Maze-Hard with Qwen3-1.7B, with similar gains across five Qwen and Llama backbones from 1.7B to 8B parameters. The adapted language model also transfers zero-shot to mathematical reasoning and code execution, with the recurrent updater disabled and no downstream fine-tuning.</p>
         </div>
       </div>
       <figure id="reel" aria-labelledby="reel-title">
