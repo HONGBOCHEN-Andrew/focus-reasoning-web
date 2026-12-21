@@ -218,6 +218,31 @@ pre,#problem,#choices code{font-family:var(--mono)}
 #problem.math-line{font:italic 400 1.6rem/1.45 var(--serif)}
 .citation-head .btn,.btn.small{font:500 .68rem/1 var(--mono);letter-spacing:.08em;border-radius:8px}
 
+/* Premise: the learning principle behind the title, opening the abstract. */
+.premise{max-width:680px;margin:40px auto 0;padding-top:28px;border-top:1px solid var(--hair);text-align:left;animation:rise .95s cubic-bezier(.2,.7,.2,1) 1.22s backwards}
+.premise-label{display:flex;align-items:center;gap:12px;font:500 .64rem/1 var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--ochre)}
+.premise-label:before{content:"";width:22px;height:1px;background:var(--gold);flex:none}
+.premise-lead{margin-top:16px;font:400 1.72rem/1.28 var(--serif);letter-spacing:-.004em;color:var(--ink);text-wrap:pretty}
+.premise-lead em{font-style:italic;color:var(--ochre)}
+:lang(zh) .premise-lead{font-size:1.5rem;line-height:1.5;letter-spacing:.02em}
+:lang(zh) .premise-lead em{font-style:normal}
+.premise-body{margin-top:14px;font-size:.96rem;line-height:1.7;color:var(--text);text-wrap:pretty}
+.premise-body b{font-weight:600;color:var(--ochre)}
+.premise-refs{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:16px;font-size:.78rem;line-height:1.5;color:var(--muted)}
+.premise-refs a{font:500 .7rem/1.5 var(--mono);letter-spacing:.04em;color:var(--ochre);border-bottom:1px solid color-mix(in srgb,var(--gold) 45%,transparent);white-space:nowrap}
+.premise-refs a:hover{border-color:var(--ochre)}
+@media(max-width:650px){
+  .premise{margin-top:30px;padding-top:22px}
+  .premise-lead{font-size:1.38rem}
+  :lang(zh) .premise-lead{font-size:1.25rem}
+  .premise-body{font-size:.92rem}
+}
+@media print{.premise{animation:none}}
+
+/* Transfer chapter: same header rule as the other numbered chapters. */
+#challenge .examples-head{border-bottom:1px solid var(--line);padding-bottom:18px;margin-bottom:14px;align-items:flex-end}
+#challenge .training-intro{max-width:880px}
+
 @media(min-width:881px) and (max-height:800px){
   .wordmark{font-size:6.3rem;margin-block:14px 18px}
   .paper-title{font-size:2.4rem}

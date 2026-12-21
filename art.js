@@ -1,10 +1,9 @@
 // The reel and the detailed inspector share the decoded trajectories and grading code.
 (() => {
   const reel=$('#reel'), large=$('#film-grid'), slider=$('#film-position');
-  const previous=document.createElement('canvas');
   const fx=cellFX($('.main-scan'));
   const chapters={
-    sudoku:[[1,'First pass','首次预测','Start'],[8,'Setback','回退','Slip'],[14,'Recovery','恢复','Fix'],[20,'More errors','错误增加','Slip'],[27,'Repair','修正','Fix'],[32,'Finish','完成','End']],
+    sudoku:[[1,'First pass','首次预测','Start'],[8,'Setback','倒退','Slip'],[14,'Recovery','改回','Fix'],[20,'More errors','错误变多','Slip'],[27,'Repair','修正','Fix'],[32,'Finish','完成','End']],
     maze:[[1,'First pass','首次预测','Start'],[6,'Reroute','改道','Reroute'],[9,'Plateau','停滞','Hold'],[13,'Final repairs','最后修正','Finish']]
   };
   let kind='sudoku', step=1, pinned=null, cell=30, running=!reduced.matches;
@@ -13,7 +12,7 @@
   const end=()=>trajectories[kind].length-1;
   const stats=()=>traceStats[kind][step];
   const txt=(sel,value)=>$(sel).textContent=value;
-  const spot=i=>tr('R'+(1+Math.floor(i/side()))+' · C'+(1+i%side()),(1+Math.floor(i/side()))+' 行 '+(1+i%side())+' 列');
+  const spot=i=>tr('R'+(1+Math.floor(i/side()))+' · C'+(1+i%side()),'第 '+(1+Math.floor(i/side()))+' 行第 '+(1+i%side())+' 列');
   function highlight(el){
     if(!reduced.matches)el.animate([{opacity:.3,transform:'translateY(5px) scale(.97)'},{opacity:1,transform:'none'}],{duration:380,easing:'cubic-bezier(.2,.7,.2,1)'});
   }
@@ -37,10 +36,10 @@
   function change(i,type){
     const before=trajectories[kind][step-1][i], now=trajectories[kind][step][i];
     if(sudo())return {swap:'<b>'+(before==='0'?'·':before)+'</b>'+icon('ArrowRight')+'<b>'+now+'</b>',
-      text:type==='fix'?tr('Repaired','改对'):type==='loss'?tr('New error','改错'):tr('Still wrong','仍错误')};
+      text:type==='fix'?tr('Repaired','改对'):type==='loss'?tr('New error','被改错'):tr('Still wrong','仍错误')};
     const onPath=c=>'+x'.includes(c);
-    return {swap:'',text:type==='fix'?(onPath(now)?tr('Joins the path','加入路径'):tr('Detour removed','移除绕路')):
-      type==='loss'?(onPath(now)?tr('Extra step','多余路径'):tr('Path broken','路径断开')):(onPath(now)?tr('Moves on path','路径移动'):tr('Leaves path','离开路径'))};
+    return {swap:'',text:type==='fix'?(onPath(now)?tr('Joins the path','加入路径'):tr('Detour removed','去掉绕路')):
+      type==='loss'?(onPath(now)?tr('Extra step','多余路径'):tr('Path broken','路径断开')):(onPath(now)?tr('Moves on path','移入路径'):tr('Leaves path','移出路径'))};
   }
   function log(animate){
     const host=$('#change-log'), {fix,loss,other,errors}=stats();
@@ -62,7 +61,7 @@
         li.querySelector('button').onclick=()=>{pinned=i;seek(step)};
         return li;
       }));
-      if(!total)host.innerHTML='<li class="note"><span>'+tr('No cell changed','没有格子变化')+'</span><em>'+tr('The answer holds','答案保持不变')+'</em></li>';
+      if(!total)host.innerHTML='<li class="note"><span>'+tr('No cells changed','本步没有格子变化')+'</span><em>'+tr('Answer unchanged','答案不变')+'</em></li>';
       else if(total>rows.length){
         const more=document.createElement('li');more.className='more';
         more.textContent=tr('+ '+(total-rows.length)+' more '+(total-rows.length===1?'change':'changes'),'另有 '+(total-rows.length)+' 处变化');
@@ -86,15 +85,18 @@
     const n=side(),col=cell%n,row=Math.floor(cell/n), crop=sudo()?3:5;
     const x=Math.min(n-crop,Math.max(0,col-Math.floor(crop/2)));
     const y=Math.min(n-crop,Math.max(0,row-Math.floor(crop/2)));
-    for(const [sel,frame] of [['#before',previous],['#after',large]]){
-      const canvas=$(sel),size=360,u=size/crop,px=frame.width/n;
-      canvas.width=canvas.height=size;
+    for(const [sel,t] of [['#before',step-1],['#after',step]]){
+      // Redraw the window at the displayed resolution instead of scaling a bitmap.
+      // A multiple of the crop keeps every cell an integer number of pixels.
+      const canvas=$(sel),dpr=Math.min(3,devicePixelRatio||1);
+      const size=Math.max(crop*24,Math.round((canvas.clientWidth||110)*dpr/crop)*crop);
+      const u=size/crop,k=size/360;
+      if(canvas.width!==size)canvas.width=canvas.height=size;
+      boardBuffer(t,true,kind,canvas,{x,y,crop});
       const ctx=canvas.getContext('2d');
-      ctx.imageSmoothingEnabled=sudo();
-      ctx.drawImage(frame,x*px,y*px,crop*px,crop*px,0,0,size,size);
       // Viewfinder corners around the tracked cell, as in the logo.
-      const bx=(col-x)*u+6,by=(row-y)*u+6,bw=u-12,arm=Math.max(14,bw*.32);
-      ctx.strokeStyle='#e3ad35';ctx.lineWidth=7;ctx.lineCap='square';ctx.beginPath();
+      const bx=(col-x)*u+6*k,by=(row-y)*u+6*k,bw=u-12*k,arm=Math.max(14*k,bw*.32);
+      ctx.strokeStyle='#e3ad35';ctx.lineWidth=Math.max(1.5,7*k);ctx.lineCap='square';ctx.beginPath();
       for(const [px,py,dx,dy] of [[bx,by,1,1],[bx+bw,by,-1,1],[bx+bw,by+bw,-1,-1],[bx,by+bw,1,-1]]){ctx.moveTo(px,py+dy*arm);ctx.lineTo(px,py);ctx.lineTo(px+dx*arm,py)}
       ctx.stroke();
       canvas.setAttribute('aria-label',spot(cell)+' · '+stepName(sel==='#before'?step-1:step));
@@ -103,7 +105,7 @@
     bracket.style.left=col*100/n+'%';bracket.style.top=row*100/n+'%';
     const correct=matchesSolution(kind,step,cell),prior=matchesSolution(kind,step-1,cell);
     const status=step===1?(correct?tr('Correct','预测正确'):tr('Incorrect','预测错误')):
-      correct&&!prior?tr('Repaired','已改对'):!correct&&prior?tr('New error','新错误'):
+      correct&&!prior?tr('Repaired','已改对'):!correct&&prior?tr('New error','被改错'):
       correct?tr('Still correct','仍正确'):tr('Still incorrect','仍错误');
     $('#cell-result').className=correct?'good':'bad';
     txt('#cell-result',status);txt('#spot-index',spot(cell));
@@ -117,7 +119,6 @@
     const {errors,fix,loss}=stats();
     cell=follow();
     board(large,step,true,kind);
-    board(previous,step-1,true,kind);
     // The small input and answer diagrams show predictions without answer-key coloring.
     board($('#reel-a'),step-1,false,kind);board($('#reel-b'),step,false,kind);
     magnify();log(animate);
@@ -128,7 +129,7 @@
     if(step===1){txt('#n-fixed','–');txt('#n-lost','–');$('#n-fixed').dataset.value=$('#n-lost').dataset.value=0}
     else{countTo($('#n-fixed'),fix.length,{duration:ms,decimals:0});countTo($('#n-lost'),loss.length,{duration:ms,decimals:0})}
     txt('#accuracy-label',tr('Cell accuracy ','格子准确率 ')+scoreAt(step,kind));
-    txt('#reel-note',step===end()?tr('Exact solution','完整解出'):'Qwen3-1.7B · '+stepName(step));
+    txt('#reel-note',step===end()?tr('Exact solution','完全解出'):'Qwen3-1.7B · '+stepName(step));
     reel.classList.toggle('solved',step===end());
     slider.value=step;slider.setAttribute('aria-valuetext',stepName(step));
     $('#film-back').disabled=step===1;$('#film-next').disabled=step===end();
@@ -178,9 +179,9 @@
     const list=chapters[kind];
     $$('#reel [data-reel]').forEach(b=>b.setAttribute('aria-pressed',kind===b.dataset.reel));
     txt('#reel-title','FOCUS · '+taskName(kind));
-    txt('#film-detail',sudo()?tr('Figure 4 · 34 recorded Sudoku updates.','图 4 · 数独的 34 步真实记录。'):
-      tr('Figure 5 · 16 recorded maze updates from a separate checkpoint.','图 5 · 另一检查点的 16 步迷宫真实记录。'));
-    $('#film-detail').append(tr(' We score cells after prediction. Features and memory are schematic.','对错在预测后判断，特征和记忆为示意。'));
+    txt('#film-detail',sudo()?tr('Figure 4: 34 recorded updates on Sudoku-Extreme.','图 4：数独上 34 步更新的实际记录。'):
+      tr('Figure 5: 16 recorded updates on Maze-Hard from a separate checkpoint.','图 5：另一检查点在迷宫上 16 步更新的实际记录。'));
+    $('#film-detail').append(tr(' Cells are scored after prediction; features and memory are schematic.','对错在预测之后判定，特征与记忆为示意。'));
     $('#film-key').innerHTML=(sudo()?[['given','Given','已知'],['correct','Correct','正确'],['wrong','Wrong','错误']]:
       [['correct','Path','路径'],['wrong','Extra','多余'],['missed','Missed','遗漏']]).map(([k,en,zh])=>'<span><i class="'+k+'"></i>'+tr(en,zh)+'</span>').join('');
     slider.max=end();slider.setAttribute('aria-label',tr('Replay step','回放步数'));
@@ -211,9 +212,11 @@
       slider.focus({preventScroll:true});
       seek(position(e));
     };
+    // A mouse scrubs on hover; touch and pen still scrub by pressing and dragging.
     rail.onpointermove=e=>{
       const t=position(e);
-      if(rail.hasPointerCapture(e.pointerId)){if(t!==step)seek(t)}
+      const hover=e.pointerType==='mouse'&&(e.movementX||e.movementY);
+      if(hover||rail.hasPointerCapture(e.pointerId)){if(t!==step)seek(t)}
       else{const n=traceStats[kind][t].errors;rail.title=stepName(t)+' · '+tr(n+' errors','错 '+n+' 格')}
     };
   }

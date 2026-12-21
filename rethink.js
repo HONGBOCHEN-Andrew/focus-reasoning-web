@@ -7,10 +7,10 @@
   const captions={
     input: ['Puzzle input','The grid supplies the clues or the maze layout, without the solution.',
       '输入题目','模型收到的是数独已知数或迷宫布局，不包含标准答案。'],
-    encoder: ['Encode once','Qwen3-1.7B with LoRA reads the grid once. It does not run again at each step.',
-      '一次编码','带有 LoRA 的 Qwen3-1.7B 只处理一次输入，不会每一步都重读题目。'],
-    features: ['Fixed features','Each position gets a representation of the puzzle. These features stay fixed throughout the run.',
-      '固定题目特征','每个位置都有一份题目特征表示。之后无论答案如何变化，这份表示都保持不变。'],
+    encoder: ['Encode once','Qwen3-1.7B with LoRA encodes the grid once and is not re-run at each update.',
+      '只编码一次','带 LoRA 的 Qwen3-1.7B 只对输入编码一次，不会在每次更新时重新运行。'],
+    features: ['Fixed features','Each position receives a problem representation that remains fixed across updates.',
+      '固定题目特征','每个位置得到一份题目表示，在所有更新中保持不变。'],
     updater: ['Recurrent update','The updater revises the answer and memory together, using the same weights at every step.',
       '循环更新','更新器结合题目特征，修改当前答案和记忆。每一步都使用同一组参数。'],
     state: ['Feedback','The next step starts from the updated answer scores and memory, not from an empty grid.',
@@ -34,8 +34,8 @@
     // Both trajectories make a correct prediction, lose it, then recover it at the same position.
     const early=sudoku()?30:706;
     moments=[
-      [1,early,'First guess','首次预测'],[2,early,'Setback','改错'],[sudoku()?4:3,early,'Recovery','改回'],
-      [sudoku()?27:8,sudoku()?58:469,'Big repair','集中修正'],
+      [1,early,'First update','首次更新'],[2,early,'Setback','倒退'],[sudoku()?4:3,early,'Recovery','改回'],
+      [sudoku()?27:8,sudoku()?58:469,'Major repair','大幅修正'],
       [lastStep(),sudoku()?33:194,'Solved','解出']
     ];
     $('#step-track .pins').innerHTML=moments.map(([t])=>'<i style="left:'+(t-.5)*100/lastStep()+'%"></i>').join('');
@@ -108,26 +108,26 @@
   function square(t,i){
     const c=frame(t)[i];
     const text=sudoku()?(c==='0'?'?':c):({'#':tr('Wall','墙'),S:tr('Start','起点'),G:tr('Goal','终点')})[c]||
-      (!t?'?':'+x'.includes(c)?tr('Path','路径'):tr('Open','空地'));
+      (!t?'?':'+x'.includes(c)?tr('Path','路径'):tr('Open','可通行'));
     const kind=fixed(i)?'clue':!t?'':correct(t,i)?'ok':'bad';
     return '<span class="'+kind+'">'+text+'</span>';
   }
 
   function observation(){
-    if(fixed(cell))return tr('This position is part of the puzzle input.','这个位置由题目给定。');
+    if(fixed(cell))return tr('Given in the puzzle input.','由题目给定。');
     const now=correct(step,cell), prev=step>1&&correct(step-1,cell);
     const target=sudoku()?tr('The solution is ','正确数字是 ')+frame(lastStep())[cell]+tr('.','。'):
-      frame(lastStep())[cell]==='+'?tr('This cell belongs on the path.','这格应该在路径上。'):tr('The path skips this cell.','路径不经过这一格。');
+      frame(lastStep())[cell]==='+'?tr('This cell lies on the reference path.','该格位于参考路径上。'):tr('This cell is not on the reference path.','该格不在参考路径上。');
     let note;
-    if(step===1)note=now?tr('Correct on the first try.','第一次就判断正确。'):tr('The first guess is wrong.','首次预测错误。');
+    if(step===1)note=now?tr('Correct after the first update.','第一次更新后即正确。'):tr('Incorrect after the first update.','第一次更新后预测错误。');
     else if(now&&!prev&&step===moments[2][0]&&cell===moments[2][1])return sudoku()?
-      tr('After two steps at 1, the solver returns to 5 and keeps it.','连续两步填了 1，模型改回了 5，此后再没改错。'):
+      tr('After two steps at 1, the solver returns to 5 and keeps it.','连续两步填成 1 之后，模型改回 5，并一直保持。'):
       tr('The updater removes the detour. This cell stays off the path.','更新器去掉了多余的绕路。之后路径再也没经过这一格。');
-    else if(now&&!prev)note=tr('The updater fixes this cell.','更新器改对了这一格。');
-    else if(!now&&prev)note=tr('A correct guess turns wrong.','原本正确的预测被改错了。');
-    else if(now)note=tr('This cell stays correct.','这一格仍然正确。');
-    else if(frame(step)[cell]!==frame(step-1)[cell])note=tr('A different guess, still wrong.','数字变化了，但还是错的。');
-    else note=tr('This error persists.','这一格还没改对。');
+    else if(now&&!prev)note=tr('Corrected at this update.','本次更新将其改对。');
+    else if(!now&&prev)note=tr('A correct prediction becomes incorrect.','原本正确的预测被改错。');
+    else if(now)note=tr('Remains correct.','保持正确。');
+    else if(frame(step)[cell]!==frame(step-1)[cell])note=tr('Changed, but still incorrect.','预测有变化，但仍然错误。');
+    else note=tr('Remains incorrect.','仍然错误。');
     return note+' '+target;
   }
 
@@ -160,7 +160,7 @@
   function delta(){
     const {fix,loss}=stats[step],host=$('.delta');
     if(step===1){
-      host.innerHTML='<span>'+tr('Initial accuracy: ','首次准确率：')+scoreAt(1)+'</span>';
+      host.innerHTML='<span>'+tr('Initial accuracy: ','初始准确率：')+scoreAt(1)+'</span>';
       return;
     }
     if(!fix.length&&!loss.length){
@@ -268,7 +268,11 @@
       rail.setPointerCapture(e.pointerId);
       pause();scrub(e);
     };
-    rail.onpointermove=e=>{if(rail.hasPointerCapture(e.pointerId))scrub(e)};
+    // A mouse scrubs on hover; touch and pen still scrub by pressing and dragging.
+    rail.onpointermove=e=>{
+      const hover=e.pointerType==='mouse'&&(e.movementX||e.movementY);
+      if(hover||rail.hasPointerCapture(e.pointerId))scrub(e);
+    };
   }
 
   function refresh(){

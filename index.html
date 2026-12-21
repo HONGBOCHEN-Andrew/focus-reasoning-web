@@ -4,10 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>FOCUS | Not Too Hard, Not Too Easy</title>
-  <meta name="description" content="FOCUS trains a recurrent solver on its own intermediate answers. Explore real Sudoku and maze trajectories, the repair frontier and results on five language models.">
+  <meta name="description" content="FOCUS (Frontier-Oriented Curation Using Self-trajectories) trains a language-model-conditioned recurrent solver from intermediate states near its repair frontier. Project page with Sudoku-Extreme and Maze-Hard trajectories and results on five backbones.">
   <meta name="theme-color" content="#ffffff">
   <meta property="og:title" content="Not Too Hard, Not Too Easy: Learning from Intermediate States for LLM Structured Reasoning">
-  <meta property="og:description" content="How do we choose which intermediate states to learn from? Explore the FOCUS paper and replay two model trajectories.">
+  <meta property="og:description" content="FOCUS selects intermediate states from a solver’s own trajectory by short-horizon repair progress and trains from those near the repair frontier.">
   <link rel="icon" href="assets/mark.svg">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="rethink.css">
@@ -54,13 +54,13 @@
     <section id="overview" aria-labelledby="title">
       <div class="masthead">
         <canvas id="hero-field" aria-hidden="true"></canvas>
-        <p class="field-line" data-zh="语言模型 · 循环推理 · 中间状态学习">Language models · Recurrent reasoning · State selection</p>
+        <p class="field-line" data-zh="语言模型 · 循环推理 · 状态选择">Language models · Recurrent reasoning · State selection</p>
         <h1 id="title">
           <span class="wordmark">
             <span class="viewfinder" aria-hidden="true"><i></i><i></i><i></i><i></i><em class="vf-l">AF-C · Frontier</em><em class="vf-r">ρ = 0.985</em></span>
             <span class="lettermark" aria-label="FOCUS"><span>F</span><span>O</span><span>C</span><span>U</span><span>S</span></span>
           </span>
-          <span class="paper-title" data-zh="不太难，也不太易：<br>从中间状态学习，提升大语言模型的结构化推理能力">Not Too Hard, Not Too Easy: Learning from Intermediate States for LLM Structured Reasoning</span>
+          <span class="paper-title" data-zh="别太难，也别太容易：<br>从中间状态学习，提升大语言模型的结构化推理能力">Not Too Hard, Not Too Easy: Learning from Intermediate States for LLM Structured Reasoning</span>
         </h1>
         <p class="expansion"><span><b>F</b>rontier-</span><span><b>O</b>riented</span> <span><b>C</b>uration</span> <span><b>U</b>sing</span> <span><b>S</b>elf-trajectories</span></p>
         <div class="authors">
@@ -72,6 +72,15 @@
           <a class="btn" href="https://arxiv.org/abs/2609.33149" target="_blank" rel="noopener">arXiv<i data-icon="ArrowUpRight"></i></a>
           <a class="btn" href="#reel" id="watch-reel"><i data-icon="Play"></i><span data-zh="观看演示">Watch demo</span></a>
           <a class="btn primary" href="#bibtex"><i data-icon="Quote"></i>BibTeX</a>
+        </div>
+        <div class="premise">
+          <p class="premise-label" data-zh="学习原理">Learning theory</p>
+          <p class="premise-lead" data-zh="有效学习有一条常见原则：去练那些<em>还没掌握、又不至于难到无从进步</em>的内容。">A common principle of effective learning is to practice material that is <em>neither already mastered nor too difficult</em> to permit progress.</p>
+          <p class="premise-body" data-zh="我们探讨如何把这一原则用于数独、迷宫等结构化推理任务。在这类任务中，模型可以反复修正不完整或有错误的候选解，直到满足题目约束。修正轨迹上的中间解就是天然的训练样本：有的已经解出，有的模型暂时还修不好，还有的正处在模型<b>当前能够取得进展的前沿</b>。">We ask how to apply this principle to structured reasoning tasks such as Sudoku and maze solving. In these tasks, a model can repeatedly revise an incomplete or incorrect candidate solution until it satisfies the problem’s constraints. The intermediate candidate solutions along this trajectory provide natural training examples: some are already solved, some cannot yet be repaired by the model, and others lie at its <b>current frontier of achievable progress</b>.</p>
+          <p class="premise-refs">
+            <span><span data-zh="在特定假设下，中等难度的样本可以加快学习">Under specific assumptions, intermediate difficulty supports faster learning</span> <a href="https://doi.org/10.1038/s41467-019-12552-4" target="_blank" rel="noopener">Wilson et al., 2019</a></span>
+            <span><span data-zh="人类学习者会依据近期的进步选择下一步练习的内容">Human learners use recent progress to choose what to practice next</span> <a href="https://doi.org/10.1038/s41467-021-26196-w" target="_blank" rel="noopener">Ten et al., 2021</a></span>
+          </p>
         </div>
       </div>
       <figure id="reel" aria-labelledby="reel-title">
@@ -109,7 +118,7 @@
             <div class="encoding">
               <div class="row-name"><b data-zh="语言模型">Language model</b><span data-zh="仅编码一次">Encode once</span></div>
               <div class="flowline">
-                <div><canvas id="reel-input"></canvas><small data-zh="原题">Puzzle</small></div>
+                <div><canvas id="reel-input"></canvas><small data-zh="题目">Puzzle</small></div>
                 <i></i>
                 <div class="operator model"><span class="op-art" data-glyph="llm"></span><span class="op-name">Qwen3-1.7B</span><small data-zh="冻结 + LoRA">frozen + LoRA</small></div>
                 <i></i>
@@ -127,11 +136,11 @@
               </div>
             </div>
             <div class="assessment">
-              <div class="row-name"><b data-zh="事后评估">After decoding</b><span id="accuracy-label"></span></div>
+              <div class="row-name"><b data-zh="解码之后">After decoding</b><span id="accuracy-label"></span></div>
               <div class="observations">
                 <div><strong id="remaining"></strong><span data-zh="错误格数">Errors</span></div>
                 <div><strong id="n-fixed"></strong><span data-zh="改对">Fixed</span></div>
-                <div><strong id="n-lost"></strong><span data-zh="改错">New errors</span></div>
+                <div><strong id="n-lost"></strong><span data-zh="被改错">New errors</span></div>
               </div>
               <ol id="change-log"></ol>
             </div>
@@ -159,38 +168,15 @@
         </figcaption>
       </figure>
       <div class="findings">
-        <a href="#results"><strong>5 <span data-zh="种骨干模型">backbones</span></strong><span data-zh="在数独和迷宫上，FOCUS 的完整解题率均超过仅监督最终答案的循环基线。">FOCUS beats recurrent final-only on both puzzles across Qwen and Llama.</span></a>
-        <a href="#analysis"><strong>+3.3 <span data-zh="个百分点">pp</span></strong><span data-zh="在数独上，前沿选择相比随机选择的提升。">Sudoku gain from frontier selection over random selection.</span></a>
-        <a href="#analysis"><strong>+4.0 <span data-zh="个百分点">pp</span></strong><span data-zh="在迷宫上，前沿选择相比随机选择的提升。">Maze gain from frontier selection over random selection.</span></a>
-      </div>
-    </section>
-    <section id="challenge" class="band" aria-labelledby="challenge-title">
-      <div class="wrap">
-        <div class="examples-head">
-          <h2 id="challenge-title" data-zh="哪一个答案能通过检验？">Which answer passes?</h2>
-          <div id="task-tabs" class="switch" role="group" aria-label="Example">
-            <button data-quiz="0">CruxEval-I</button>
-            <button data-quiz="1">CruxEval-O</button>
-            <button data-quiz="2">MATH</button>
-          </div>
-        </div>
-        <div class="trial">
-          <div><p id="question"></p><pre id="problem"></pre></div>
-          <div class="trial-results">
-            <div id="choices"></div>
-            <div id="verdict" aria-live="polite"></div>
-          </div>
-        </div>
-        <div class="trial-foot">
-          <a id="quiz-source" target="_blank" rel="noopener"></a>
-          <button id="next-case"><span data-zh="下一题">Next example</span><i data-icon="ArrowRight"></i></button>
-        </div>
+        <a href="#results"><strong>5 <span data-zh="种骨干模型">backbones</span></strong><span data-zh="在全部 Qwen 与 Llama 骨干模型上，FOCUS 在两项任务中均优于只监督最终答案的循环训练。">FOCUS outperforms final-only recurrent training on both tasks for every Qwen and Llama backbone.</span></a>
+        <a href="#analysis"><strong>+3.3 <span data-zh="个百分点">pp</span></strong><span data-zh="数独上，前沿选择相对随机选择带来的完整解题率提升。">Exact-solve gain on Sudoku-Extreme from frontier over random state selection.</span></a>
+        <a href="#analysis"><strong>+4.0 <span data-zh="个百分点">pp</span></strong><span data-zh="迷宫上，前沿选择相对随机选择带来的完整解题率提升。">Exact-solve gain on Maze-Hard from frontier over random state selection.</span></a>
       </div>
     </section>
     <section id="focus" aria-labelledby="focus-title">
       <div class="wrap">
         <div class="training-head">
-          <div class="chapter"><span>01</span><div><b data-zh="模型训练">Training</b><h2 id="focus-title" data-zh="FOCUS 如何选择训练起点？">How FOCUS selects a state</h2></div></div>
+          <div class="chapter"><span>01</span><div><b data-zh="模型训练">Training</b><h2 id="focus-title" data-zh="基于前沿的训练状态选择">Frontier-based state selection</h2></div></div>
           <div class="training-tools">
             <div class="switch" role="group" aria-label="Training example">
               <button data-case="maze" aria-pressed="true"><i data-icon="Route"></i><span>Maze<span class="full">-Hard</span></span></button>
@@ -200,15 +186,15 @@
             <button id="train-reset" class="icon"></button>
           </div>
         </div>
-        <p class="training-intro" data-zh="模型自己试解，FOCUS 选出修复进度最接近目标的那一步，再从那里继续训练。">FOCUS chooses the step where the solver’s progress comes closest to a target, then trains from that state.</p>
+        <p class="training-intro" data-zh="FOCUS 在模型自身的求解轨迹上，选出固定步数内能量降幅最接近目标的状态，并从该状态继续训练。">From the solver’s own trajectory, FOCUS selects the state whose energy reduction over a fixed number of updates is closest to a target, and resumes training from that state.</p>
         <div class="training-stage">
           <div class="phase-line">
             <div class="phases" role="group" aria-label="Training stages">
               <button data-phase="0"><b>1</b><span data-zh="收集状态">Collect states</span></button>
               <i data-icon="ArrowRight"></i>
-              <button data-phase="1"><b>2</b><span data-zh="选择前沿">Find the frontier</span></button>
+              <button data-phase="1"><b>2</b><span data-zh="选择前沿状态">Select the frontier</span></button>
               <i data-icon="ArrowRight"></i>
-              <button data-phase="2"><b>3</b><span data-zh="回放训练">Replay &amp; train</span></button>
+              <button data-phase="2"><b>3</b><span data-zh="回放并训练">Replay and train</span></button>
             </div>
             <div class="target-controls">
               <span id="train-target"></span>
@@ -233,7 +219,7 @@
             <div class="stage-detail" id="rollout-flow">
               <div><i data-icon="Grid3x3"></i><span id="trace-task"></span></div>
               <i data-icon="ArrowRight"></i>
-              <div><span class="mini-art" data-glyph="llm"></span><span data-zh="Qwen3 · 编码一次">Qwen3 · encode once</span></div>
+              <div><span class="mini-art" data-glyph="llm"></span><span data-zh="Qwen3 · 只编码一次">Qwen3 · encode once</span></div>
               <i data-icon="ArrowRight"></i>
               <div><span class="mini-art" data-glyph="loop"></span><span data-zh="循环更新">Recurrent updates</span></div>
             </div>
@@ -249,7 +235,7 @@
               </div>
               <i data-icon="ArrowRight"></i>
               <div class="replay-end">
-                <strong data-zh="每一步都监督">Supervise every update</strong>
+                <strong data-zh="每一步都有监督">Supervise every update</strong>
                 <div id="training-steps"></div>
               </div>
             </div>
@@ -257,21 +243,21 @@
           <div id="train-meter" aria-hidden="true"><i></i></div>
         </div>
         <div class="training-source">
-          <span data-zh="能量变化在固定检查点的离线轨迹上实测，↑ 表示能量上升。回放为训练过程示意。">Energy changes are measured on a fixed checkpoint; ↑ means energy increased. Replay illustrates training.</span>
+          <span data-zh="能量变化在一个固定检查点上实测（↑ 表示上升）；回放阶段为示意。">Energy changes are measured on a fixed checkpoint (↑ denotes an increase). The replay stage is schematic.</span>
         </div>
       </div>
     </section>
     <section id="examples" aria-labelledby="examples-title">
       <figure id="demo" class="wrap">
         <div class="examples-head">
-          <div class="chapter"><span>02</span><div><b data-zh="推理过程">Inference</b><h2 id="examples-title" data-zh="训练后，模型如何修正答案？">What changes at inference?</h2></div></div>
-          <a href="#rethink"><span data-zh="对比相邻两步">Compare two steps</span><i data-icon="ArrowRight"></i></a>
+          <div class="chapter"><span>02</span><div><b data-zh="推理">Inference</b><h2 id="examples-title" data-zh="推理时的逐步修正">Iterative repair at inference</h2></div></div>
+          <a href="#rethink"><span data-zh="对比相邻两步">Compare consecutive steps</span><i data-icon="ArrowRight"></i></a>
         </div>
-        <p class="training-intro" data-zh="训练结束后，不再选取回放起点。模型从题目出发，不看标准答案，逐步修正预测。">At inference, the solver starts from the puzzle and revises its answer without a reference solution or a replay selector.</p>
+        <p class="training-intro" data-zh="推理时，模型从任务给定的初始状态出发，执行固定次数的更新，不使用标准答案、状态选择或外部验证器。">At inference, the solver starts from the task-defined initial state and applies a fixed number of updates, without a reference solution, state selection, or an external verifier.</p>
         <div class="demo-tools">
           <div class="switch" role="group" aria-label="Task">
-            <button data-task="sudoku" aria-pressed="true"><i data-icon="Grid3x3"></i><span>Sudoku<span class="full">-Extreme</span></span></button>
-            <button data-task="maze" aria-pressed="false"><i data-icon="Route"></i><span>Maze<span class="full">-Hard</span></span></button>
+            <button data-task="sudoku" aria-pressed="false"><i data-icon="Grid3x3"></i><span>Sudoku<span class="full">-Extreme</span></span></button>
+            <button data-task="maze" aria-pressed="true"><i data-icon="Route"></i><span>Maze<span class="full">-Hard</span></span></button>
           </div>
           <div class="key" id="legend"></div>
           <button class="btn small" id="playback"><i data-icon="Play"></i><span data-zh="播放轨迹">Play trajectory</span></button>
@@ -283,20 +269,20 @@
     <section id="rethink" aria-labelledby="rethink-title">
       <div class="wrap">
         <div class="rethink-head">
-          <h2 id="rethink-title" data-zh="模型是怎样一步步改答案的？">How does the solver revise its answer?</h2>
+          <h2 id="rethink-title" data-zh="逐步修正过程">Step-by-step revision</h2>
           <div class="switch" role="group" aria-label="Puzzle">
-            <button data-task="sudoku" aria-pressed="true"><i data-icon="Grid3x3"></i>Sudoku</button>
-            <button data-task="maze" aria-pressed="false"><i data-icon="Route"></i>Maze</button>
+            <button data-task="sudoku" aria-pressed="false"><i data-icon="Grid3x3"></i><span data-zh="数独">Sudoku</span></button>
+            <button data-task="maze" aria-pressed="true"><i data-icon="Route"></i><span data-zh="迷宫">Maze</span></button>
           </div>
         </div>
-        <p class="rethink-deck" data-zh="语言模型只读一次题。循环更新器结合固定的题目特征、当前答案和记忆，反复修正预测。">The model reads the puzzle once. The updater reuses those features as it revises the answer and memory.</p>
+        <p class="rethink-deck" data-zh="语言模型只对题目编码一次；循环更新器在修正答案和记忆时反复使用这一表示。">The language model encodes the puzzle once; the recurrent updater reuses this representation while revising the answer and memory.</p>
         <figure class="flow">
           <div class="pipeline">
-            <button data-node="input"><span class="glyph"><canvas id="raw-grid"></canvas></span><span data-zh="输入题目">Puzzle</span></button>
-            <button data-node="encoder"><span class="glyph"><span class="glyph-art" data-glyph="llm"></span></span><span data-zh="骨干模型">Qwen3 + LoRA</span></button>
+            <button data-node="input"><span class="glyph"><canvas id="raw-grid"></canvas></span><span data-zh="题目">Puzzle</span></button>
+            <button data-node="encoder"><span class="glyph"><span class="glyph-art" data-glyph="llm"></span></span><span data-zh="Qwen3 + LoRA">Qwen3 + LoRA</span></button>
             <button data-node="features"><span class="glyph"><span id="features" aria-hidden="true"></span></span><span data-zh="固定特征">Fixed features</span></button>
             <button data-node="updater"><span class="glyph"><span class="glyph-art" id="network" data-glyph="loop"></span></span><span data-zh="循环更新器">Recurrent updater</span></button>
-            <button data-node="state"><span class="glyph"><canvas id="output-grid"></canvas><span id="memory" aria-hidden="true"></span></span><span data-zh="答案与记忆">Answer + memory</span></button>
+            <button data-node="state"><span class="glyph"><canvas id="output-grid"></canvas><span id="memory" aria-hidden="true"></span></span><span data-zh="答案 + 记忆">Answer + memory</span></button>
             <div class="feedback" aria-hidden="true"><i></i></div>
           </div>
           <figcaption id="flow-caption"></figcaption>
@@ -318,7 +304,7 @@
               <div class="cell-pair"></div>
               <div id="observation" aria-live="polite"></div>
               <div class="cell-history">
-                <span data-zh="单格历史">Cell history</span>
+                <span data-zh="该格的变化">Cell history</span>
                 <div id="trail"><div aria-hidden="true"></div><input id="cell-step" type="range" min="1" value="1"></div>
               </div>
             </div>
@@ -334,53 +320,53 @@
           <div class="timeline">
             <div id="step-track" aria-hidden="true"><span class="ticks"></span><i class="fill"></i><span class="pins"></span><b class="knob"></b></div>
             <input id="time-step" type="range" min="1" value="1">
-            <div class="time-legend"><span data-zh="循环更新步数">Recurrent update</span><span id="end-label"></span></div>
+            <div class="time-legend"><span data-zh="循环更新">Recurrent update</span><span id="end-label"></span></div>
           </div>
         </div>
-        <p class="rethink-source" data-zh="棋盘来自论文图 4 和图 5，特征和记忆为示意。对错颜色为事后标注，模型推理时看不到标准答案。">Boards: Figures 4 and 5. Features and memory are schematic. Correctness is scored afterwards, with no solution given to the solver.</p>
+        <p class="rethink-source" data-zh="棋盘取自论文图 4 和图 5，特征与记忆为示意。对错为事后标注，模型推理时无法获得。">Boards are taken from Figures 4 and 5; features and memory are schematic. Correctness is assigned post hoc and is not available to the solver.</p>
       </div>
       <div class="reading intro">
-        <h2 data-zh="模型应该练习哪一步？">Which step should a model practice?</h2>
-        <p data-zh="解数独时，一些格子已经填对了，另一些格子却怎么改都不对。对模型来说，值得练习的可能是那些再尝试几步就能取得进展的局面。">As a solver revises a Sudoku grid, some mistakes disappear in one step. Others persist through dozens of updates. Which of these unfinished grids would make the best training example?</p>
+        <h2 data-zh="中间状态的训练价值各不相同">Not all intermediate states are equally informative</h2>
+        <p data-zh="在数独的求解轨迹上，有的错误一次更新即被纠正，有的则持续几十次更新。前者已在模型能力之内，后者模型暂时还无法修复。">Along a Sudoku trajectory, some errors are corrected within a single update, whereas others persist for dozens of updates. The former are already within the solver’s reach; the latter are not yet repairable.</p>
         <figure class="practice">
-          <div class="practice-card easy"><div class="mini" data-mode="easy" aria-hidden="true"></div><b data-zh="太容易">Too easy</b><span data-zh="几乎立刻改对">Fixed almost at once</span></div>
-          <div class="practice-card frontier"><div class="mini" data-mode="frontier" aria-hidden="true"></div><b data-zh="修复前沿">Repair frontier</b><span data-zh="以目标速度改进">Improves at the target pace</span></div>
-          <div class="practice-card hard"><div class="mini" data-mode="hard" aria-hidden="true"></div><b data-zh="太难">Too hard</b><span data-zh="几乎没有进展">Barely improves</span></div>
-          <figcaption data-zh="示意图：中心格是正在修正的格子，下方圆点为每次更新。">Schematic. The centre cell is being revised; dots mark successive updates.</figcaption>
+          <div class="practice-card easy"><div class="mini" data-mode="easy" aria-hidden="true"></div><b data-zh="太容易">Too easy</b><span data-zh="几乎立即修复">Repaired almost immediately</span></div>
+          <div class="practice-card frontier"><div class="mini" data-mode="frontier" aria-hidden="true"></div><b data-zh="修复前沿">Repair frontier</b><span data-zh="进展接近目标速率">Progress close to the target rate</span></div>
+          <div class="practice-card hard"><div class="mini" data-mode="hard" aria-hidden="true"></div><b data-zh="太难">Too hard</b><span data-zh="几乎没有进展">Little progress</span></div>
+          <figcaption data-zh="示意图：中间是正在修改的格子，下方每个圆点代表一次更新。">Schematic. The centre cell is being revised; dots mark successive updates.</figcaption>
         </figure>
-        <p lang="en" class="english-only"><strong>FOCUS</strong> (<b>F</b>rontier-<b>O</b>riented <b>C</b>uration <b>U</b>sing <b>S</b>elf-trajectories) selects states where the model makes progress close to a target rate. We call this the <em>repair frontier</em>. As the solver learns, the frontier moves with it.</p>
-        <p lang="zh" class="chinese-only"><strong>FOCUS</strong>（Frontier-Oriented Curation Using Self-trajectories）从模型自己的求解轨迹中，挑出实际进展最接近目标的中间状态。我们把这个位置称为<em>修复前沿</em>。随着模型能力变化，前沿也会移动。</p>
+        <p lang="en" class="english-only"><strong>FOCUS</strong> (<b>F</b>rontier-<b>O</b>riented <b>C</b>uration <b>U</b>sing <b>S</b>elf-trajectories) selects states at which the current solver’s progress over a fixed horizon is closest to a target rate. We refer to these states as the <em>repair frontier</em>. Because progress is measured with the current solver, the frontier shifts as training proceeds.</p>
+        <p lang="zh" class="chinese-only"><strong>FOCUS</strong>（Frontier-Oriented Curation Using Self-trajectories）从当前模型自身的求解轨迹中，选出固定步数内进展最接近目标速率的状态，我们称之为<em>修复前沿</em>。由于进展由当前模型衡量，前沿会随训练推进而移动。</p>
       </div>
     </section>
     <section id="results" class="inner">
       <div class="reading">
-          <div class="chapter"><span>03</span><div><b data-zh="实验结果">Results</b><h2 data-zh="五种骨干模型上的完整解题率">Exact solves across five backbones</h2></div></div>
-        <p data-zh="在两个任务上，五种骨干模型使用 FOCUS 后的完整解题率均高于仅监督最终答案的循环基线。每题只有整个数独或整条路径正确才算成功。">FOCUS improves on final-only recurrent training for every backbone on both tasks. A solve counts only when the entire grid or path matches the reference.</p>
+          <div class="chapter"><span>03</span><div><b data-zh="实验结果">Results</b><h2 data-zh="五种骨干模型上的完整解题率">Exact-solve accuracy across five backbones</h2></div></div>
+        <p data-zh="在两项任务上，FOCUS 对每种骨干模型都优于只监督最终答案的循环训练。只有整个数独或整条路径与参考答案完全一致，才计为解出。">FOCUS improves over final-only recurrent training on both tasks for every backbone. An instance counts as solved only if the entire grid or path matches the reference.</p>
       </div>
       <div class="results-tools">
         <div class="switch" role="group" aria-label="Benchmark">
           <button data-bench="sudoku" aria-pressed="true">Sudoku-Extreme</button>
           <button data-bench="maze" aria-pressed="false">Maze-Hard</button>
         </div>
-        <p class="score-legend"><span data-zh="循环基线">Recurrent final-only</span><i data-icon="ArrowRight"></i><b>FOCUS</b></p>
+        <p class="score-legend"><span data-zh="只监督最终答案">Recurrent final-only</span><i data-icon="ArrowRight"></i><b>FOCUS</b></p>
       </div>
       <div id="scoreboard" aria-live="polite"></div>
       <p id="chart-note" class="note"></p>
       <details>
-        <summary data-zh="查看全部基线和模型的准确率">All methods and backbones</summary>
+        <summary data-zh="查看全部方法和骨干模型的结果">All methods and backbones</summary>
         <div id="matrix" class="table-scroll"></div>
       </details>
     </section>
     <section id="analysis" class="band">
       <div class="inner">
         <div class="reading">
-          <div class="chapter"><span>04</span><div><b data-zh="分析">Analysis</b><h2 data-zh="回放从哪里开始，重要吗？">Does the replay start matter?</h2></div></div>
-          <p data-zh="在 Qwen3-1.7B 上，我们只改变回放起点的选取方式，保持完整状态回放、缺陷惩罚和训练预算不变。与随机选取相比，前沿选择让数独和迷宫的完整解题率分别提高了 3.3 和 4.0 个百分点。">On Qwen3-1.7B, we change only the starting state selection. Both runs retain full-state replay, the defect penalty and the same training budget. Choosing the frontier over random selection adds 3.3 percentage points on Sudoku and 4.0 on Maze.</p>
+          <div class="chapter"><span>04</span><div><b data-zh="分析">Analysis</b><h2 data-zh="回放起点选择的影响">Effect of replay-start selection</h2></div></div>
+          <p data-zh="在 Qwen3-1.7B 上，我们把前沿选择换成从同一批候选状态中均匀随机抽取，完整状态回放、偏差惩罚和训练预算保持不变。前沿选择使数独和迷宫的完整解题率分别提高 3.3 和 4.0 个百分点。">On Qwen3-1.7B, we replace frontier selection with uniform sampling from the same eligible states, keeping full-state replay, the defect penalty, and the training budget fixed. Frontier selection improves exact-solve accuracy by 3.3 points on Sudoku-Extreme and 4.0 points on Maze-Hard.</p>
           <div class="versus">
             <div class="vs-card" data-from="61.1" data-to="64.4">
               <span class="vs-task"><i data-icon="Grid3x3"></i>Sudoku-Extreme</span>
               <div class="vs-row">
-                <div class="vs-side random"><small data-zh="随机选择">Random start</small><b>61.1%</b></div>
+                <div class="vs-side random"><small data-zh="随机起点">Random start</small><b>61.1%</b></div>
                 <svg class="vs-link" viewBox="0 0 60 14" aria-hidden="true"><path class="vs-arrow" pathLength="1" d="M2 7H54M48 2l6 5-6 5"/></svg>
                 <div class="vs-side focus"><small data-zh="FOCUS 前沿选择">FOCUS frontier</small><b>64.4%</b></div>
               </div>
@@ -389,28 +375,52 @@
             <div class="vs-card" data-from="87.1" data-to="91.1">
               <span class="vs-task"><i data-icon="Route"></i>Maze-Hard</span>
               <div class="vs-row">
-                <div class="vs-side random"><small data-zh="随机选择">Random start</small><b>87.1%</b></div>
+                <div class="vs-side random"><small data-zh="随机起点">Random start</small><b>87.1%</b></div>
                 <svg class="vs-link" viewBox="0 0 60 14" aria-hidden="true"><path class="vs-arrow" pathLength="1" d="M2 7H54M48 2l6 5-6 5"/></svg>
                 <div class="vs-side focus"><small data-zh="FOCUS 前沿选择">FOCUS frontier</small><b>91.1%</b></div>
               </div>
               <span class="vs-gain">+4.0 <span data-zh="个百分点">pp</span></span>
             </div>
           </div>
-          <p class="vs-note" data-zh="Qwen3-1.7B 完整解题率，两组只改变回放起点的选择方式。">Exact solve rate on Qwen3-1.7B. The two runs differ only in how the replay start is chosen.</p>
+          <p class="vs-note" data-zh="Qwen3-1.7B 上的完整解题率。两组实验仅回放起点的选取规则不同。">Exact-solve accuracy on Qwen3-1.7B. The two runs differ only in the replay-start rule.</p>
+        </div>
+      </div>
+    </section>
+    <section id="challenge" aria-labelledby="challenge-title">
+      <div class="wrap">
+        <div class="examples-head">
+          <div class="chapter"><span>05</span><div><b data-zh="迁移">Transfer</b><h2 id="challenge-title" data-zh="零样本迁移：数学与代码">Zero-shot transfer to math and code</h2></div></div>
+          <div id="task-tabs" class="switch" role="group" aria-label="Example">
+            <button data-quiz="0">CruxEval-I</button>
+            <button data-quiz="1">CruxEval-O</button>
+            <button data-quiz="2">MATH</button>
+          </div>
+        </div>
+        <p class="training-intro" data-zh="移除循环更新器后，直接对适配后的语言模型做数学推理与代码执行的零样本评测，不做任何下游训练。每个例子给出附录 H 中原模型与 FOCUS 的两份回答。">With the recurrent updater removed, the adapted language model is evaluated zero-shot on mathematical reasoning and code execution, without downstream training. Each example pairs a base-model response with a FOCUS response from Appendix H.</p>
+        <div class="trial">
+          <div><p id="question"></p><pre id="problem"></pre></div>
+          <div class="trial-results">
+            <div id="choices"></div>
+            <div id="verdict" aria-live="polite"></div>
+          </div>
+        </div>
+        <div class="trial-foot">
+          <a id="quiz-source" target="_blank" rel="noopener"></a>
+          <button id="next-case"><span data-zh="下一题">Next example</span><i data-icon="ArrowRight"></i></button>
         </div>
       </div>
     </section>
     <section id="bibtex" class="inner">
-      <div class="citation-head"><div class="chapter"><span>05</span><div><b data-zh="引用">Citation</b><h2>BibTeX</h2></div></div><div>
+      <div class="citation-head"><div class="chapter"><span>06</span><div><b data-zh="引用">Citation</b><h2>BibTeX</h2></div></div><div>
         <a class="btn small" href="FOCUS.bib" download><i data-icon="Download"></i>.bib</a>
         <button class="btn small" id="copy"><i data-icon="Copy"></i><span data-zh="复制">Copy</span></button></div>
       </div>
-      <pre id="citation">@article{chen2026focus,
-  title   = {Not Too Hard, Not Too Easy: Learning from Intermediate States for LLM Structured Reasoning},
-  author  = {Chen, Hongbo and Lu, Guohua and Dang, Ting and Jia, Hong},
-  journal = {arXiv preprint arXiv:2609.33149},
-  year    = {2026},
-  url     = {https://arxiv.org/abs/2609.33149}
+      <pre id="citation">@inproceedings{chen2027focus,
+  title     = {Not Too Hard, Not Too Easy: Learning from Intermediate States for LLM Structured Reasoning},
+  author    = {Chen, Hongbo and Lu, Guohua and Dang, Ting and Jia, Hong},
+  booktitle = {International Conference on Learning Representations (ICLR)},
+  year      = {2027},
+  url       = {https://arxiv.org/abs/2609.33149}
 }</pre>
     </section>
   </main>

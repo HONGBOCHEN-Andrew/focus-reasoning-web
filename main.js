@@ -18,7 +18,7 @@ $$('[data-icon]').forEach(i=>i.outerHTML=icon(i.dataset.icon));
 const textNodes=$$('[data-zh]');
 textNodes.forEach(n=>n.dataset.en=n.innerHTML);
 
-let task='sudoku', bench='sudoku';
+let task='maze', bench='sudoku';
 let current=0,playing=false,clock=null;
 const viewer=$('#viewer');
 const steps={sudoku:[0,1,15,27,34],maze:[0,1,8,13,16]};
@@ -46,21 +46,25 @@ function changes(kind,t){
 }
 const traceStats=Object.fromEntries(Object.entries(trajectories).map(([kind,frames])=>[kind,frames.map((_,t)=>changes(kind,t))]));
 const fixText=n=>tr(n+' fixed','改对 '+n+' 格');
-const lossText=n=>tr(n+(n===1?' new error':' new errors'),'改错 '+n+' 格');
+const lossText=n=>tr(n+(n===1?' new error':' new errors'),'被改错 '+n+' 格');
 function scoreAt(n,kind=task) {
   if(!n)return kind==='sudoku'?tr('24 clues','24 个已知数'):tr('30 × 30 grid','30 × 30 迷宫');
   const count=kind==='sudoku'?81:605;
   const accuracy=(count-traceStats[kind][n].errors)/count*100;
   return accuracy.toFixed(2)+'%';
 }
-function board(canvas,n,graded=true,kind=task) {
+// Draws a board at full resolution, or, given a target canvas and a view, redraws only that window
+// at the target's own resolution so the reel's magnifier renders text and lines without resampling.
+function boardBuffer(n,graded=true,kind=task,target=null,view=null) {
   const t=trajectories[kind][n], palette=colors();
   const dim=kind==='sudoku'?9:30;
   const length=dim===9?1080:1200;
-  const buffer=document.createElement('canvas');
-  buffer.width=buffer.height=length;
+  const buffer=target||document.createElement('canvas');
+  if(!target)buffer.width=buffer.height=length;
   const g=buffer.getContext('2d');
   const unit=length/dim;
+  g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,buffer.width,buffer.height);
+  if(view){const s=buffer.width/(view.crop*unit);g.setTransform(s,0,0,s,-view.x*unit*s,-view.y*unit*s)}
   g.textAlign='center';g.textBaseline='middle';
   if(kind==='sudoku'){
     const init=trajectories.sudoku[0],end=trajectories.sudoku.at(-1);
@@ -95,6 +99,11 @@ function board(canvas,n,graded=true,kind=task) {
       g.lineWidth=6;g.strokeStyle='white';g.stroke();g.fillStyle='white';g.font='700 46px Inter,sans-serif';g.fillText(l,x,y+3);
     }
   }
+  g.setTransform(1,0,0,1,0,0);
+  return buffer;
+}
+function board(canvas,n,graded=true,kind=task) {
+  const buffer=boardBuffer(n,graded,kind), length=buffer.width;
   const size=canvas.clientWidth||435;
   const px=Math.min(length,Math.round(size*(size<100?4:devicePixelRatio)));
   if(canvas.width!==px)canvas.width=canvas.height=px;
@@ -129,10 +138,10 @@ function gallery(){
     board(el.querySelector('canvas'),n);
   });
   $('#caption').textContent=sudoku?
-   tr('Qwen3-1.7B first solves this Sudoku at step 34. Percentages show the share of correct cells at each step.',
-   'Qwen3-1.7B 在第 34 步首次填对整个数独。百分比表示每一步中填对的格子占比。'):
-   tr('This Qwen3-1.7B checkpoint finds the exact path at step 16. Cell accuracy excludes walls. This example uses a different checkpoint from the main results.',
-   '该 Qwen3-1.7B 检查点在第 16 步首次找到准确路径，格子准确率不计墙体。此示例和主结果使用不同检查点。');
+   tr('Qwen3-1.7B FOCUS first matches the reference grid at step 34. Percentages give cell accuracy at each step.',
+   'Qwen3-1.7B FOCUS 在第 34 步首次与参考解完全一致。百分比为每一步的格子准确率。'):
+   tr('Qwen3-1.7B FOCUS first matches the reference path at step 16. Cell accuracy excludes walls; this checkpoint differs from the one in the main results.',
+   'Qwen3-1.7B FOCUS 在第 16 步首次与参考路径完全一致。格子准确率不计墙格；该检查点与主结果所用的不同。');
   document.dispatchEvent(new Event('gallerychange'));
 }
 $$('[data-task]').forEach(b=>b.onclick=()=>{ task=b.dataset.task;gallery() });
@@ -225,11 +234,11 @@ function results(animate=false){
   if(!deck.children.length)deck.innerHTML=scores.map(row=>'<article class="score-card"><i class="score-sheen" aria-hidden="true"></i><span class="model">'+row[0]+'</span><div class="score-main"><b class="score-num"></b><span class="unit">%</span></div><div class="score-from"><span></span><s></s></div><span class="score-gain"></span></article>').join('');
   Array.from(deck.children).forEach((card,i)=>{
     const base=scores[i][taskId][2], ours=scores[i][taskId][3];
-    card.querySelector('.score-from span').textContent=tr('Final-only','循环基线');
+    card.querySelector('.score-from span').textContent=tr('Final-only','只监督最终答案');
     card.querySelector('.score-from s').textContent=base.toFixed(1)+'%';
     const gain=card.querySelector('.score-gain');
     gain.textContent='+'+(ours-base).toFixed(1)+tr(' pp',' 个百分点');
-    card.setAttribute('aria-label',scores[i][0]+': '+tr('recurrent final-only ','循环基线 ')+base.toFixed(1)+'% → FOCUS '+ours.toFixed(1)+'%');
+    card.setAttribute('aria-label',scores[i][0]+': '+tr('recurrent final-only ','只监督最终答案 ')+base.toFixed(1)+'% → FOCUS '+ours.toFixed(1)+'%');
     countTo(card.querySelector('.score-num'),waiting&&still?base:ours,{from:base,duration:still?0:1500,decimals:1,delay:still?0:120+i*110});
     card.classList.toggle('waiting',waiting&&still);
     if(!still){
@@ -238,7 +247,7 @@ function results(animate=false){
       gain.animate([{opacity:0,transform:'scale(.6)'},{opacity:1,transform:'scale(1.12)',offset:.6},{opacity:1,transform:'none'}],{duration:520,delay:1450+i*110,easing:'ease-out',fill:'backwards'});
     }
   });
-  $('#chart-note').textContent=tr('Exact solve accuracy on 1,000 test puzzles with '+(sud?128:16)+' recurrent updates.','1,000 道测试题上的完整解题率，使用 '+(sud?128:16)+' 次循环更新。');
+  $('#chart-note').textContent=tr('Exact-solve accuracy on 1,000 held-out test instances with K = '+(sud?128:16)+' recurrent updates.','1,000 道留出测试题上的完整解题率，循环更新 K = '+(sud?128:16)+' 次。');
   $('#matrix').innerHTML=[1,2].map(k=>'<table><caption>'+taskName(k===1?'sudoku':'maze')+'</caption><thead><tr><th>'+tr('Backbone','骨干模型')+'</th><th>Direct LoRA SFT</th><th>One-step State-SFT</th><th>Recurrent final-only</th><th>FOCUS</th></tr></thead><tbody>'+scores.map(row=>'<tr><td>'+row[0]+'</td>'+row[k].map((v,j)=>'<td class="'+(j===3?'accent-value':'')+'">'+v.toFixed(1)+'%</td>').join('')+'</tr>').join('')+'</tbody></table>').join('');
 }
 $$('[data-bench]').forEach(b=>b.onclick=()=>{bench=b.dataset.bench;results(true)});

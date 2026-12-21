@@ -16,7 +16,7 @@
   const pct=v=>(v*100).toFixed(1)+'%';
   const label=t=>tr('Step '+t,'第 '+t+' 步');
   const start=[0,3700,8900], duration=15900;
-  const kinds={above:['Faster than target','快于目标'],below:['Slower than target','慢于目标'],rise:['Energy rises','能量上升'],winner:['FOCUS pick','FOCUS 选中']};
+  const kinds={above:['Faster than target','快于目标'],below:['Slower than target','慢于目标'],rise:['Energy rises','能量上升'],winner:['Selected','选中']};
   let kind='maze', factor=.985, chosen, goal, states, tiles=[], geo=[], active=-1, inspect=-1, taught=-1;
   let elapsed=0, lastTime=0, raf, running=!reduced.matches, visible=false, motions=[], stopAt=null;
   const trace=()=>traces[kind];
@@ -95,7 +95,7 @@
 
   function controls(){
     buttonIcon($('#train-play'),running?'Pause':'Play',running?tr('Pause training animation','暂停训练动画'):tr('Play training animation','播放训练动画'));
-    buttonIcon($('#train-reset'),'RotateCcw',tr('Restart FOCUS animation','从头播放 FOCUS'));
+    buttonIcon($('#train-reset'),'RotateCcw',tr('Restart FOCUS animation','重新播放 FOCUS 动画'));
     $$('[data-case]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.case===kind));
     factors.forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.factor)===factor));
   }
@@ -113,21 +113,21 @@
       const info=before[inspect].toFixed(3)+' → '+after[inspect].toFixed(3);
       title=label(s.time)+tr(' · Energy ',' · 能量 ')+info;
       note=tr('Distance to the target |D| = ','与目标的偏差 |D| = ')+Math.abs(s.defect).toFixed(4)+
-        (inspect===chosen?tr('. This is the closest match.','。这是最接近目标的状态。'):
+        (inspect===chosen?tr('. Closest to the target.','。最接近目标。'):
         tr('. '+label(w)+' is closer at ', '，'+label(w)+' 的偏差更小，为 ')+Math.abs(win.defect).toFixed(4)+tr('.','。'));
     }else if(phase===0){
       title=tr('Save the answer and memory','保存答案和记忆');
-      note=tr('The solver makes one attempt and leaves '+states.length+' saved states. From each one, a probe runs the next '+h+' updates and measures the energy change.',
-        '模型试解一次，沿途留下 '+states.length+' 个保存状态。从每个状态出发，再运行 '+h+' 步，测量能量变化。');
+      note=tr('A gradient-free rollout of the current solver records '+states.length+' states. From each, the solver runs '+h+' further updates and the energy change is measured.',
+        '当前模型先做一次不计梯度的试解，沿途记录 '+states.length+' 个状态；再从每个状态出发运行 '+h+' 步，测量能量变化。');
     }else if(phase===1){
       title=tr('FOCUS selects step '+w,'FOCUS 选中第 '+w+' 步');
       const change=win.progress>=0?tr('drops by ','下降 '):tr('rises by ','上升 ');
-      note=tr('Step '+fastest.time+' improves fastest. At step '+w+', energy '+change+pct(Math.abs(win.progress))+', closest to the target by log distance.',
-        '第 '+fastest.time+' 步进步最快。第 '+w+' 步的能量'+change+pct(Math.abs(win.progress))+'，按对数偏差比较，它最接近目标。');
+      note=tr('Step '+fastest.time+' shows the largest reduction. At step '+w+', energy '+change+pct(Math.abs(win.progress))+', the smallest log-ratio deviation from the target, so this state is selected.',
+        '第 '+fastest.time+' 步降幅最大；第 '+w+' 步的能量'+change+pct(Math.abs(win.progress))+'，与目标的对数偏差最小，因此被选中。');
     }else{
       title=tr('Resume from step '+w,'从第 '+w+' 步继续训练');
-      note=tr('FOCUS restores both the answer and memory. It trains on every update from step '+(w+1)+' through '+(w+h)+'.',
-        'FOCUS 恢复这一步的答案和记忆，从第 '+(w+1)+' 步到第 '+(w+h)+' 步，每一步都接受监督。');
+      note=tr('Training resumes from the restored answer and memory, with supervision at every update from step '+(w+1)+' to '+(w+h)+'.',
+        '从恢复的答案与记忆继续训练，第 '+(w+1)+' 至第 '+(w+h)+' 步的每一步都有监督。');
     }
     story.innerHTML='<strong>'+title+'</strong>'+note;
   }
