@@ -15,7 +15,7 @@
   <link rel="stylesheet" href="project.css?v=20261221-fix1">
   <link rel="stylesheet" href="motion.css?v=20261221-fix1">
   <link rel="stylesheet" href="brand.css?v=20261221-footer2">
-  <link rel="stylesheet" href="video.css?v=20261221-fix1">
+  <link rel="stylesheet" href="video.css?v=20261223-v2">
   <script>try { document.documentElement.dataset.theme=localStorage.getItem("focus-theme") || "light" } catch {}</script>
   <script defer src="assets/traces.js?v=20261221-fix1"></script>
   <script defer src="assets/icons.js?v=20261221-fix1"></script>
@@ -27,7 +27,7 @@
   <script defer src="focus.js?v=20261221-fix1"></script>
   <script defer src="quiz.js?v=20261221-fix1"></script>
   <script defer src="motion.js?v=20261221-fix1"></script>
-  <script defer src="video.js?v=20261221-fix1"></script>
+  <script defer src="video.js?v=20261223-v2"></script>
 </head>
 <body>
   <a class="skip" href="#overview" data-zh="跳至正文">Skip to content</a>
@@ -83,25 +83,22 @@
           <p class="premise-body" data-zh="FOCUS 选取靠近这一前沿的状态进行训练。以 Qwen3-1.7B 为骨干时，它在 Sudoku-Extreme 和 Maze-Hard 上的完整解题率分别达到 <b>64.4%</b> 和 <b>91.1%</b>，在 1.7B 至 8B 参数的五种 Qwen 与 Llama 骨干模型上也有相近的提升；即使关闭循环更新器、不做下游微调，适配后的语言模型仍能零样本迁移到数学推理与代码执行。">By training on states near this frontier, FOCUS reaches <b>64.4%</b> exact-solve accuracy on Sudoku-Extreme and <b>91.1%</b> on Maze-Hard with Qwen3-1.7B, with similar gains across five Qwen and Llama backbones from 1.7B to 8B parameters. The adapted language model also transfers zero-shot to mathematical reasoning and code execution, with the recurrent updater disabled and no downstream fine-tuning.</p>
         </div>
       </div>
-      <figure class="paper-video" id="paper-video" data-youtube-url="https://youtu.be/SWllHlVSdR0" aria-labelledby="paper-video-title">
+      <figure class="paper-video" id="paper-video" aria-labelledby="paper-video-title">
         <div class="paper-video-head">
           <div>
             <p class="paper-video-kicker" data-zh="论文视频">Paper video</p>
             <h2 id="paper-video-title" data-zh="别太难，也别太容易">Not Too Hard, Not Too Easy</h2>
-            <p class="paper-video-lead" data-zh="用一个连续的故事解释 FOCUS 如何从模型自己的中间状态中选择训练起点。">A concise visual introduction to how FOCUS chooses training states from the solver's own trajectory.</p>
+            <p class="paper-video-lead" data-zh="看 FOCUS 如何逐步修正数独中的数字和迷宫中的路线。">Watch FOCUS revise Sudoku digits and reroute a maze path, step by step.</p>
           </div>
-          <span class="paper-video-status" id="paper-video-status" data-zh="本地预览">Local preview</span>
+          <a class="paper-video-status" href="assets/focus-paper-video.mp4?v=20261223-v2" download="FOCUS-10s-v2.mp4" data-zh="下载 MP4 · 10 秒">Download MP4 · 10 s</a>
         </div>
         <div class="paper-video-stage">
-          <video class="paper-video-local" controls playsinline preload="metadata" poster="assets/focus-paper-video-poster.jpg">
-            <source src="assets/focus-paper-video.mp4" type="video/mp4">
+          <video controls muted loop playsinline preload="metadata" aria-labelledby="paper-video-title" poster="assets/focus-paper-video-poster.jpg?v=20261223-v2">
+            <source src="assets/focus-paper-video.mp4?v=20261223-v2" type="video/mp4">
             <span data-zh="你的浏览器不支持视频播放。">Your browser does not support video playback.</span>
           </video>
-          <div class="paper-video-youtube" hidden>
-            <iframe title="FOCUS paper video" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
-          </div>
         </div>
-        <figcaption class="paper-video-caption" data-zh="视频介绍论文的核心问题、FOCUS 的前沿状态选择方法，以及模型如何通过反复修正完成结构化推理。">The video introduces the problem, the repair-frontier selection rule, and how recurrent revision supports structured reasoning.</figcaption>
+        <figcaption class="paper-video-caption" data-zh="左侧和中间是模型在数独和迷宫上的实际求解轨迹。右侧演示循环更新和训练时如何选择回放起点。">The Sudoku and maze boards show recorded predictions. The diagram illustrates recurrent updates and how FOCUS chooses a replay start during training.</figcaption>
       </figure>
       <figure id="reel" aria-labelledby="reel-title">
         <div class="synchronized">

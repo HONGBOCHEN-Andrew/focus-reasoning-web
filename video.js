@@ -1,22 +1,14 @@
 (() => {
-  const shell = document.querySelector('#paper-video');
-  if (!shell) return;
+  const video = document.querySelector('#paper-video video');
+  if (!video || matchMedia('(prefers-reduced-motion: reduce)').matches ||
+      !('IntersectionObserver' in window)) return;
 
-  const source = (shell.dataset.youtubeUrl || '').trim();
-  const match = source.match(/(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?v=|embed\/|shorts\/))([\w-]{11})/);
-  if (!match) return;
-
-  const local = shell.querySelector('.paper-video-local');
-  const embed = shell.querySelector('.paper-video-youtube');
-  const frame = embed?.querySelector('iframe');
-  const status = shell.querySelector('#paper-video-status');
-  if (!local || !embed || !frame) return;
-
-  frame.src = `https://www.youtube-nocookie.com/embed/${match[1]}?rel=0&modestbranding=1`;
-  local.hidden = true;
-  embed.hidden = false;
-  if (status) {
-    status.textContent = 'YouTube';
-    status.dataset.zh = 'YouTube 播放';
-  }
+  // Start once on entry. After that the viewer controls playback.
+  const observer = new IntersectionObserver(([entry]) => {
+    if (entry.intersectionRatio < 0.4) return;
+    observer.disconnect();
+    video.play().catch(() => {}); // Native controls remain available if autoplay is blocked.
+  }, { threshold: 0.4 });
+  video.addEventListener('play', () => observer.disconnect(), { once: true });
+  observer.observe(video);
 })();
